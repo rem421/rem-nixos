@@ -25,7 +25,7 @@
       
       modules = [
         ryoku.nixosModules.default
-        ./ryoku.nix
+        ./modules/ryoku.nix
         ./configuration.nix
         
         # Zen Browser module
