@@ -404,6 +404,7 @@
       "inputs": {
         "nixpkgs": "nixpkgs",
         "ryoku": "ryoku",
+        "sls-steam": "sls-steam",
         "zen-browser": "zen-browser"
       }
     },
@@ -580,6 +581,26 @@
         "owner": "liixini",
         "ref": "nix",
         "repo": "skwd-wall",
+        "type": "github"
+      }
+    },
+    "sls-steam": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791984735,
+        "narHash": "sha256-qTgWYsCg/pi6wI1PM4lolldIUNhokvsalfYbyjfIoKk=",
+        "owner": "AceSLS",
+        "repo": "SLSsteam",
+        "rev": "136f614f979d6038f7cee1bc6db5261539a5ac9e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AceSLS",
+        "repo": "SLSsteam",
         "type": "github"
       }
     },

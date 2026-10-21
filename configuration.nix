@@ -8,7 +8,7 @@
     ./hardware-configuration.nix        
     ./modules/nvidia.nix
     ./modules/pkgs.nix
-    ./ryoku.nix
+    ./modules/ryoku.nix
     ./modules/system-configuration.nix
     ./modules/user.nix
     ./modules/vscode.nix
