@@ -15,13 +15,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # ADDED: CachyOS Kernel
-    nix-cachyos-kernel = {
-      url = "github:xddxdd/nix-cachyos-kernel";
-    };
+    # CachyOS Kernel (Zakomentowane na czas ustawiania wentylatorów)
+    # nix-cachyos-kernel = {
+    #   url = "github:xddxdd/nix-cachyos-kernel";
+    # };
   };
 
-  outputs = { self, ryoku, nixpkgs, zen-browser, sls-steam, nix-cachyos-kernel, ... }@inputs: {
+  # CachyOS kernel usunięty również z argumentów outputs
+  outputs = { self, ryoku, nixpkgs, zen-browser, sls-steam, /* nix-cachyos-kernel, */ ... }@inputs: {
     nixosConfigurations.rem-nixos = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       
@@ -40,13 +41,13 @@
           ];
         })
 
-        # ADDED: CachyOS Kernel implementation (compiling from source)
-        ({ pkgs, ... }: {
-          nixpkgs.overlays = [
-            nix-cachyos-kernel.overlays.pinned
-          ];
-          boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
-        })
+        # CachyOS Kernel implementation (Zakomentowane)
+        # ({ pkgs, ... }: {
+        #   nixpkgs.overlays = [
+        #     nix-cachyos-kernel.overlays.pinned
+        #   ];
+        #   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+        # })
       ];
     };
   };
