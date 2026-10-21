@@ -6,6 +6,8 @@
     extraGroups = [ "networkmanager" "wheel" ]; 
   };
 
+  programs.coolercontrol.enable = true;
+
   users.defaultUserShell = pkgs.zsh;
   environment.localBinInPath = true;
 
