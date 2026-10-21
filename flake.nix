@@ -14,9 +14,14 @@
       url = "github:AceSLS/SLSsteam";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # ADDED: CachyOS Kernel
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel";
+    };
   };
 
-  outputs = { self, ryoku, nixpkgs, zen-browser, sls-steam, ... }@inputs: {
+  outputs = { self, ryoku, nixpkgs, zen-browser, sls-steam, nix-cachyos-kernel, ... }@inputs: {
     nixosConfigurations.rem-nixos = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       
@@ -33,6 +38,14 @@
           environment.systemPackages = [
             zen-browser.packages."x86_64-linux".default
           ];
+        })
+
+        # ADDED: CachyOS Kernel implementation (compiling from source)
+        ({ pkgs, ... }: {
+          nixpkgs.overlays = [
+            nix-cachyos-kernel.overlays.pinned
+          ];
+          boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
         })
       ];
     };
