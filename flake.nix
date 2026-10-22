@@ -19,9 +19,14 @@
     nix-cachyos-kernel = {
       url = "github:xddxdd/nix-cachyos-kernel";
     };
+
+    # ADDED: Hermes Agent
+    hermes = {
+      url = "github:NousResearch/hermes-agent";
+    };
   };
 
-  outputs = { self, ryoku, nixpkgs, zen-browser, sls-steam, nix-cachyos-kernel, ... }@inputs: {
+  outputs = { self, ryoku, nixpkgs, zen-browser, sls-steam, nix-cachyos-kernel, hermes, ... }@inputs: {
     nixosConfigurations.rem-nixos = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       
@@ -33,10 +38,11 @@
         ./modules/ryoku.nix
         ./configuration.nix
         
-        # Zen Browser module
+        # Zen Browser & Hermes packages
         ({ ... }: {
           environment.systemPackages = [
             zen-browser.packages."x86_64-linux".default
+            hermes.packages."x86_64-linux".default
           ];
         })
 
