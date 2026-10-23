@@ -4,18 +4,19 @@
     # DEV
     neovim
     zed-editor
+    firefox
 
     # CLI
-    curl 
-    wget 
-    nmap 
-    fetch 
-    ncdu 
-    btop 
-    nvibrant 
-    jq 
+    curl
+    wget
+    nmap
+    fetch
+    ncdu
+    btop
+    nvibrant
+    jq
     git
-    
+
     # TUI
     claude-code
 
@@ -28,9 +29,21 @@
     obsidian
     seanime
     qbittorrent
+    spotify
   ];
 
-  
+  programs.craftapps = {
+      enable = true;
+      apps.photocraft.enable = true;
+      apps.vectorcraft.enable = true;
+      apps.pdfcraft.enable = true;
+      apps.lightcraft.enable = true;
+      apps.gridcraft.enable = true;
+      apps.wordcraft.enable = true;
+      apps.deckcraft.enable = true;
+    };
+
+
   # STEAM WITH SLSSTEAM
   programs.steam = {
     enable = true;
@@ -45,4 +58,3 @@
     };
   };
 }
-

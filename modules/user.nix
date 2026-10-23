@@ -20,6 +20,7 @@
     enableCompletion = true;
     autosuggestions.enable = true;
     syntaxHighlighting.enable = true;
+
     shellAliases = {
       update = "sudo nixos-rebuild switch --flake /etc/nixos#rem-nixos";
       rebuild = "sudo nixos-rebuild switch --flake /etc/nixos#rem-nixos";
@@ -29,10 +30,11 @@
       gens = "nixos-rebuild list-generations";
       confcode = "code /etc/nixos";
     };
-    ohMyZsh = {
-      enable = true;
-      plugins = [ "git" "sudo" "z" "colored-man-pages" ];
-      theme = "agnoster"; 
-    };
+    
+    #ohMyZsh = {
+    #  enable = true;
+    #  plugins = [ "git" "sudo" "z" "colored-man-pages" ];
+    #  theme = "agnoster"; 
+    #};
   };
 }
