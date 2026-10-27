@@ -401,11 +401,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1792502884,
-        "narHash": "sha256-IoNisKcGbUjdd45qCqywGMCYmZ5EnkxezvLII0FWwNA=",
+        "lastModified": 1792773339,
+        "narHash": "sha256-rZLrzrC6i+jnTAlvPZHogKDulY7WWDEv9hJeHieO7Zw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "02c087f3fe673c9e317f206a627cb6b910336dbe",
+        "rev": "3ec636362e1816bc2f0888fa0fa2c69f1bc9e504",
         "type": "github"
       },
       "original": {
@@ -671,11 +671,11 @@
         "skwdWall": "skwdWall_2"
       },
       "locked": {
-        "lastModified": 1792696997,
-        "narHash": "sha256-GS6TpujXaKY3PB6TRsB78NU8e36+a9x8os7JX/4R5SU=",
+        "lastModified": 1792987015,
+        "narHash": "sha256-ezhf1W0+ijng47t5Uglp99AH2Vv0tHWsCAj4K5MaBRQ=",
         "owner": "aethctl",
         "repo": "Ryoku-on-NixOS",
-        "rev": "d2aa89514c999e4cd3ec3933c8d4ed6421456ee0",
+        "rev": "8c51a3305f10783f6c710f265df1baed0f89f256",
         "type": "github"
       },
       "original": {

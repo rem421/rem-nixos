@@ -5,6 +5,7 @@
     neovim
     zed-editor
     firefox
+    nil
 
     # CLI
     curl
