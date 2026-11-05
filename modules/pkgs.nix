@@ -17,6 +17,7 @@
     nvibrant
     jq
     git
+    gemini-cli
 
     # TUI
     claude-code
@@ -31,6 +32,7 @@
     seanime
     qbittorrent
     spotify
+    hydralauncher
   ];
 
   programs.craftapps = {

@@ -18,10 +18,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # ADDED: CachyOS Kernel
-    nix-cachyos-kernel = {
-      url = "github:xddxdd/nix-cachyos-kernel";
-    };
+    # # ADDED: CachyOS Kernel
+    # nix-cachyos-kernel = {
+    #   url = "github:xddxdd/nix-cachyos-kernel";
+    # };
 
     # ADDED: Hermes Agent
     hermes = {
@@ -36,22 +36,29 @@
 
     # Craftapps aka vibecoded Adobe
     nix-craftapps = {
-          url = "github:olafkfreund/nix-craftapps";
-          inputs.nixpkgs.follows = "nixpkgs";
-        };
+      url = "github:olafkfreund/nix-craftapps";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs = {
-  self,
-  ryoku,
-  nixpkgs,
-  zen-browser,
-  sls-steam,
-  nix-cachyos-kernel,
-  hermes,
-  spicetify-nix,
-  nix-craftapps,
-  ...
+    self,
+    ryoku,
+    nixpkgs,
+    zen-browser,
+    sls-steam,
+    # nix-cachyos-kernel,
+    hermes,
+    spicetify-nix,
+    nix-craftapps,
+    antigravity-nix,
+    ...
   }@inputs: {
     nixosConfigurations.rem-nixos =
       nixpkgs.lib.nixosSystem {
@@ -68,22 +75,30 @@
           # Zen Browser & Hermes packages
           ({ ... }: {
             environment.systemPackages = [
+              #zen browser
               zen-browser.packages."x86_64-linux".default
+
+              #hermes agent
               hermes.packages."x86_64-linux".default
+
+              #google antigravity (gemini agent type shit)
+              antigravity-nix.packages.x86_64-linux.default # Base App
+              antigravity-nix.packages.x86_64-linux.google-antigravity-ide # IDE
+              antigravity-nix.packages.x86_64-linux.google-antigravity-cli # CLI
             ];
           })
 
-          # ADDED: CachyOS Kernel implementation (compiling from source)
-          ({ pkgs, ... }: {
-            nixpkgs.overlays = [
-              nix-cachyos-kernel.overlays.pinned
-            ];
-            boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
-          })
+          # # ADDED: CachyOS Kernel implementation (compiling from source)
+          # ({ pkgs, ... }: {
+          #   nixpkgs.overlays = [
+          #     nix-cachyos-kernel.overlays.pinned
+          #   ];
+          #   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+          # })
 
           # Craftapps implementation
           nix-craftapps.nixosModules.default
         ];
       };
-    };
+  };
 }
