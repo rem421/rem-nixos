@@ -30,6 +30,12 @@
       nixconf = "cd /etc/nixos";
       gens = "nixos-rebuild list-generations";
       confcode = "zeditor /etc/nixos";
+
+      # Raspberry Pi 5 & ROS 2
+      rpi = "ssh rpi5";
+      rpivnc = "$HOME/.local/bin/rpivnc";
+      rpignome = "remmina -c rdp://rem@rpi5";
+      ros = "distrobox enter ros2";
     };
 
     ohMyZsh = {

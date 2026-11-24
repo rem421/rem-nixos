@@ -8,6 +8,7 @@
     ./hardware-configuration.nix        
     ./modules/nvidia.nix
     ./modules/pkgs.nix
+    ./modules/ros2-rpi.nix
     ./modules/ryoku.nix
     ./modules/system-configuration.nix
     ./modules/user.nix
