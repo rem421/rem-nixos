@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # 1. Rozpoznawanie nazwy rpi5 w sieci lokalnej (mDNS + stały wpis w /etc/hosts dla routerów ZTE)
+  # 1. Local network hostname resolution for rpi5 (mDNS + static /etc/hosts entry for ZTE routers)
   services.avahi = {
     enable = true;
     nssmdns4 = true;
@@ -10,14 +10,14 @@
     "192.168.1.106" = [ "rpi5" ];
   };
 
-  # 2. Firewall – przepuszczenie ruchu ROS 2 (DDS UDP/multicast) na kablu LAN
+  # 2. Firewall – allow ROS 2 DDS (UDP/multicast) traffic on the wired LAN interface
   networking.firewall.trustedInterfaces = [ "enp3s0" ];
 
-  # 3. Podman + NVIDIA dla Distroboxa (płynne działanie RViz2 na GPU)
+  # 3. Podman + NVIDIA container toolkit for Distrobox (hardware-accelerated RViz2)
   virtualisation.podman.enable = true;
   hardware.nvidia-container-toolkit.enable = true;
 
-  # 4. Narzędzia: Distrobox (ROS 2), rsync (wysyłka kodu na RPi5), rpi-imager (karta SD), tigervnc/remmina (VNC/RDP do RPi)
+  # 4. Tools: Distrobox (ROS 2), rsync (code deploy to RPi5), rpi-imager (SD flashing), TigerVNC/Remmina (VNC/RDP)
   environment.systemPackages = with pkgs; [
     distrobox
     rsync
