@@ -21,13 +21,15 @@
   };
   hardware.nvidia-container-toolkit.enable = true;
 
-  # SubUID/SubGID ranges required for rootless Podman / Distrobox
-  users.users.rem = {
-    subUidRanges = [ { startUid = 100000; count = 65536; } ];
-    subGidRanges = [ { startGid = 100000; count = 65536; } ];
+  # SubUID/SubGID files as regular files (mode forces copy instead of symlink; newuidmap uses O_NOFOLLOW)
+  environment.etc."subuid" = {
+    text = "rem:100000:65536\n";
+    mode = "0644";
   };
-  environment.etc."subuid".text = "rem:100000:65536\n";
-  environment.etc."subgid".text = "rem:100000:65536\n";
+  environment.etc."subgid" = {
+    text = "rem:100000:65536\n";
+    mode = "0644";
+  };
 
   # 4. Tools: Distrobox (ROS 2), rsync (code deploy to RPi5), rpi-imager (SD flashing), TigerVNC/Remmina (VNC/RDP)
   environment.systemPackages = with pkgs; [
