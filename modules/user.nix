@@ -37,8 +37,8 @@
       rpignome = "remmina -c rdp://rem@rpi5";
       ros = "distrobox enter ros2";
 
-      # Master's thesis live LaTeX preview (auto-compiles & live-reloads PDF in Zathura)
-      mgr = "cd ~/dev/magisterka/tex && (zathura main.pdf >/dev/null 2>&1 &) && latexmk -pvc -pdf -shell-escape -interaction=nonstopmode main.tex";
+      # Master's thesis live LaTeX preview (auto-compiles & live-reloads crisp white PDF pages in Zathura)
+      mgr = "cd ~/dev/magisterka/tex && (zathura --config-dir ~/dev/magisterka/tex/.zathura main.pdf >/dev/null 2>&1 &) && latexmk -pvc -pdf -shell-escape -interaction=nonstopmode main.tex";
     };
 
     ohMyZsh = {
