@@ -26,6 +26,8 @@
     subUidRanges = [ { startUid = 100000; count = 65536; } ];
     subGidRanges = [ { startGid = 100000; count = 65536; } ];
   };
+  environment.etc."subuid".text = "rem:100000:65536\n";
+  environment.etc."subgid".text = "rem:100000:65536\n";
 
   # 4. Tools: Distrobox (ROS 2), rsync (code deploy to RPi5), rpi-imager (SD flashing), TigerVNC/Remmina (VNC/RDP)
   environment.systemPackages = with pkgs; [
