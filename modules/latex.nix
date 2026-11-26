@@ -3,6 +3,13 @@
 let
   tex = pkgs.texliveMedium.withPackages (ps: with ps; [
     collection-langpolish
+    koma-script
+    ifoddpage
+    changepage
+    chngcntr
+    algorithm2e
+    relsize
+    listings
     latexmk
     minted
     fvextra
@@ -27,10 +34,12 @@ let
     titlesec
     fancyhdr
     multirow
+    xifthen
+    ifmtarg
   ]);
 in
 {
-  # Local LaTeX live-preview toolchain (with Pygments for minted + Zathura auto-reloading PDF viewer)
+  # Local LaTeX live-preview toolchain (supports AGH agh-wi.cls, minted/pygments, algorithm2e, biblatex + Zathura)
   environment.systemPackages = with pkgs; [
     tex
     python3Packages.pygments
