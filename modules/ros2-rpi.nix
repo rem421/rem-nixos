@@ -14,6 +14,7 @@
   networking.firewall.trustedInterfaces = [ "enp3s0" ];
 
   # 3. Podman + NVIDIA container toolkit for Distrobox (hardware-accelerated RViz2)
+  virtualisation.containers.enable = true;
   virtualisation.podman = {
     enable = true;
     defaultNetwork.settings.dns_enabled = true;
