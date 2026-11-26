@@ -6,6 +6,7 @@
 
   imports = [ 
     ./hardware-configuration.nix        
+    ./modules/latex.nix
     ./modules/nvidia.nix
     ./modules/pkgs.nix
     ./modules/ros2-rpi.nix
