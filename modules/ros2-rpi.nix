@@ -14,8 +14,17 @@
   networking.firewall.trustedInterfaces = [ "enp3s0" ];
 
   # 3. Podman + NVIDIA container toolkit for Distrobox (hardware-accelerated RViz2)
-  virtualisation.podman.enable = true;
+  virtualisation.podman = {
+    enable = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
   hardware.nvidia-container-toolkit.enable = true;
+
+  # SubUID/SubGID ranges required for rootless Podman / Distrobox
+  users.users.rem = {
+    subUidRanges = [ { startUid = 100000; count = 65536; } ];
+    subGidRanges = [ { startGid = 100000; count = 65536; } ];
+  };
 
   # 4. Tools: Distrobox (ROS 2), rsync (code deploy to RPi5), rpi-imager (SD flashing), TigerVNC/Remmina (VNC/RDP)
   environment.systemPackages = with pkgs; [
