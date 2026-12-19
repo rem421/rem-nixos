@@ -47,6 +47,14 @@
     };
 
 
+  # GameMode – przełącza CPU governor na performance i podbija priorytet gier (gamemoderun)
+  programs.gamemode = {
+    enable = true;
+    settings.general = {
+      renice = 10;
+    };
+  };
+
   # STEAM WITH SLSSTEAM
   programs.steam = {
     enable = true;

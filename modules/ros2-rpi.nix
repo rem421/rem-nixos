@@ -21,14 +21,14 @@
   };
   hardware.nvidia-container-toolkit.enable = true;
 
-  # SubUID/SubGID files as regular files (mode forces copy instead of symlink; newuidmap uses O_NOFOLLOW)
-  environment.etc."subuid" = {
-    text = "rem:100000:65536\n";
-    mode = "0644";
-  };
-  environment.etc."subgid" = {
-    text = "rem:100000:65536\n";
-    mode = "0644";
+  # SubUID/SubGID ranges managed natively by NixOS (persists across nixos-rebuild & flake updates)
+  users.users.rem = {
+    subUidRanges = [
+      { startUid = 100000; count = 65536; }
+    ];
+    subGidRanges = [
+      { startGid = 100000; count = 65536; }
+    ];
   };
 
   # 4. Tools: Distrobox (ROS 2), rsync (code deploy to RPi5), rpi-imager (SD flashing), TigerVNC/Remmina (VNC/RDP)

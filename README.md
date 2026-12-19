@@ -27,6 +27,39 @@ Cały system jest podzielony na trzy niezależne, wzajemnie spięte repozytoria 
 
 ## Struktura modułów
 
+Diagram zależności Flake → `configuration.nix` → `modules/*.nix` (aktualizowany automatycznie przez `update-repo-mermaid` oraz GitHub Actions):
+
+<!-- MERMAID:STRUCTURE:START -->
+```mermaid
+flowchart LR
+  flake["flake.nix + flake.lock"]
+  cfg["configuration.nix"]
+  hw["hardware-configuration.nix"]
+  flake --> cfg
+  cfg --> hw
+  subgraph mods["modules/ (declarative NixOS)"]
+    nix_latex["latex.nix"]
+    nix_nvidia["nvidia.nix"]
+    nix_pkgs["pkgs.nix"]
+    nix_ros2_rpi["ros2-rpi.nix"]
+    nix_ryoku["ryoku.nix"]
+    nix_system_configuration["system-configuration.nix"]
+    nix_user["user.nix"]
+    nix_vcclient["vcclient.nix"]
+    nix_vscode["vscode.nix"]
+  end
+  cfg --> nix_latex
+  cfg --> nix_nvidia
+  cfg --> nix_pkgs
+  cfg --> nix_ros2_rpi
+  cfg --> nix_ryoku
+  cfg --> nix_system_configuration
+  cfg --> nix_user
+  cfg --> nix_vcclient
+  cfg --> nix_vscode
+```
+<!-- MERMAID:STRUCTURE:END -->
+
 ```text
 /etc/nixos/
 ├── flake.nix                      # Inputs: nixpkgs-unstable, ryoku, zen-browser, sls-steam,
@@ -42,7 +75,8 @@ Cały system jest podzielony na trzy niezależne, wzajemnie spięte repozytoria 
     ├── pkgs.nix                   # Pakiety systemowe (Neovim, Zed, CLI, narzędzia)
     ├── vscode.nix                 # VS Code z wtyczkami (Nix, C/C++, CMake) + toolchain C++
     ├── latex.nix                  # TeX Live z polskimi pakietami, minted, algorithm2e (AGH)
-    └── ros2-rpi.nix               # Avahi/mDNS + static host `rpi5`, firewall LAN, Podman + NVIDIA dla Distrobox/RViz2
+    ├── ros2-rpi.nix               # Avahi/mDNS + static host `rpi5`, firewall LAN, Podman + NVIDIA dla Distrobox/RViz2
+    └── vcclient.nix               # Realtime RVC AI Voice Changer (deiteris/voice-changer, CUDA 12, PipeWire JACK virtual mic)
 ```
 
 ---

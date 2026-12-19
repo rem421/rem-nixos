@@ -4,7 +4,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     ryoku = {
-      url = "github:aethctl/Ryoku-on-NixOS/unstable-dev";
+      url = "github:Ryoku-dev/Ryoku-on-NixOS/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

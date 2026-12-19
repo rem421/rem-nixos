@@ -3,7 +3,7 @@
 {
   users.users.rem = {
     isNormalUser = true;
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "gamemode" ];
   };
 
   programs.coolercontrol.enable = true;
