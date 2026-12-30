@@ -39,6 +39,7 @@ flowchart LR
   cfg --> hw
   subgraph mods["modules/ (declarative NixOS)"]
     nix_latex["latex.nix"]
+    nix_mpv_trt["mpv-trt.nix"]
     nix_nvidia["nvidia.nix"]
     nix_pkgs["pkgs.nix"]
     nix_ros2_rpi["ros2-rpi.nix"]
@@ -49,6 +50,7 @@ flowchart LR
     nix_vscode["vscode.nix"]
   end
   cfg --> nix_latex
+  cfg --> nix_mpv_trt
   cfg --> nix_nvidia
   cfg --> nix_pkgs
   cfg --> nix_ros2_rpi
@@ -75,6 +77,7 @@ flowchart LR
     ├── pkgs.nix                   # Pakiety systemowe (Neovim, Zed, CLI, narzędzia)
     ├── vscode.nix                 # VS Code z wtyczkami (Nix, C/C++, CMake) + toolchain C++
     ├── latex.nix                  # TeX Live z polskimi pakietami, minted, algorithm2e (AGH)
+    ├── mpv-trt.nix                # Real-time TensorRT 11.5 AI Upscaling dla MPV (VapourSynth, vs-mlrt, AnimeJaNai V3.1/AniSD/ArtCNN)
     ├── ros2-rpi.nix               # Avahi/mDNS + static host `rpi5`, firewall LAN, Podman + NVIDIA dla Distrobox/RViz2
     └── vcclient.nix               # Realtime RVC AI Voice Changer (deiteris/voice-changer, CUDA 12, PipeWire JACK virtual mic)
 ```
