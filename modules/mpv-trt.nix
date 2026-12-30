@@ -96,7 +96,28 @@ let
   # 2. VapourSynth z wbudowanym pluginem vstrt (automatycznie ładowanym przez nixPluginDir)
   vapoursynthWithTrt = pkgs.vapoursynth.withPlugins [ vs-mlrt-vstrt ];
 
-  # 3. Wyselekcjonowane modele ONNX (przypięte hashami SRI w Nix Store)
+  # Konwersja modeli FP32 ONNX -> FP16 w trakcie buildu Nix (TensorRT 11.5 jest strongly-typed;
+  # dzięki FP16 wszystkie modele korzystają z Tensor Cores i 2x mniejszego transferu RGBH/GRAYH)
+  onnxFp16Python = pkgs.python3.withPackages (ps: [
+    ps.onnx
+    ps.onnxconverter-common
+  ]);
+
+  toFp16Onnx =
+    name: src:
+    pkgs.runCommand "${name}-fp16.onnx" { nativeBuildInputs = [ onnxFp16Python ]; } ''
+      python3 - "${src}" "$out" <<'PY'
+      import sys
+      import onnx
+      from onnxconverter_common import float16
+
+      model = onnx.load(sys.argv[1])
+      model_fp16 = float16.convert_float_to_float16(model, keep_io_types=False)
+      onnx.save(model_fp16, sys.argv[2])
+      PY
+    '';
+
+  # 3. Wyselekcjonowane modele ONNX (wszystkie w FP16 pod Tensor Cores, przypięte hashami SRI w Nix Store)
   mpv-trt-models = pkgs.linkFarm "mpv-trt-models" [
     {
       name = "animejanai-hd-v3.1-perf-spanf3.onnx";
@@ -120,25 +141,25 @@ let
       };
     }
     {
-      name = "anisd-span.onnx";
-      path = pkgs.fetchurl {
+      name = "anisd-span-fp16.onnx";
+      path = toFp16Onnx "anisd-span" (pkgs.fetchurl {
         url = "https://github.com/Sirosky/Upscale-Hub/releases/download/AniSD/2x_AniSD_AC_G6i2b_SPAN_190K_fp32.onnx";
         hash = "sha256-wNUq5zakGAOvc4mREzP2pw9Lj0vueVwBcTo7i9gbKE0=";
-      };
+      });
     }
     {
-      name = "anisd-realplksr.onnx";
-      path = pkgs.fetchurl {
-        url = "https://github.com/Sirosky/Upscale-Hub/releases/download/AniSD-RealPLKSR/2x_AniSD_RealPLKSR_140K_fp32_FO_dynamic.onnx";
-        hash = "sha256-qh/jsmbXXSFd3XuG7YBp86QxQ4puZi10C5mCnD9bCcY=";
-      };
+      name = "anisd-span-detail-fp16.onnx";
+      path = toFp16Onnx "anisd-span-detail" (pkgs.fetchurl {
+        url = "https://github.com/Sirosky/Upscale-Hub/releases/download/AniSD/2x_AniSD_G6i1_SPAN_215K_fp32.onnx";
+        hash = "sha256-7ERqz2/eSiOidiXvEQLXL0HrosL2ouhKRYSLmG8I/t8=";
+      });
     }
     {
-      name = "artcnn-r8f64.onnx";
-      path = pkgs.fetchurl {
+      name = "artcnn-r8f64-fp16.onnx";
+      path = toFp16Onnx "artcnn-r8f64" (pkgs.fetchurl {
         url = "https://github.com/Artoriuz/ArtCNN/releases/download/v1.6.2/ArtCNN_R8F64.onnx";
         hash = "sha256-5Eb2fOHDbigdT8zzCClWZW1gXBAUUEBvvsCtNy9Eciw=";
-      };
+      });
     }
   ];
 
@@ -186,25 +207,25 @@ PRESETS = {
         "max_height": 1080,
     },
     "anisd-span": {
-        "file": "anisd-span.onnx",
+        "file": "anisd-span-fp16.onnx",
         "mode": "rgb",
-        "dtype": "fp32",
+        "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
         "max_height": 1080,
     },
-    "anisd-realplksr": {
-        "file": "anisd-realplksr.onnx",
+    "anisd-span-detail": {
+        "file": "anisd-span-detail-fp16.onnx",
         "mode": "rgb",
-        "dtype": "fp32",
+        "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
         "max_height": 1080,
     },
     "artcnn-r8f64": {
-        "file": "artcnn-r8f64.onnx",
+        "file": "artcnn-r8f64-fp16.onnx",
         "mode": "luma",
-        "dtype": "fp32",
+        "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
         "max_height": 1440,
@@ -305,7 +326,7 @@ PY
       animejanai-hd-bal \
       animejanai-sd-compact \
       anisd-span \
-      anisd-realplksr \
+      anisd-span-detail \
       artcnn-r8f64; do
       cat > "$out/$preset.vpy" <<EOF
 import os, sys
@@ -351,15 +372,15 @@ Użycie:
   mpv-trt-prebuild --list                    Lista presetów i zbudowanych silników w cache
   mpv-trt-prebuild sd                        Zbuduj modele SD (640x480 i 720x480)
   mpv-trt-prebuild hd                        Zbuduj modele HD (1280x720 i 1920x1080)
-  mpv-trt-prebuild <preset> <WxH>            Zbuduj konkretny preset dla rozdzielczości (np. anisd-realplksr 640x480)
+  mpv-trt-prebuild <preset> <WxH>            Zbuduj konkretny preset dla rozdzielczości (np. anisd-span-detail 640x480)
 
 Dostępne presety:
   animejanai-hd-perf      (Alt+1) AnimeJaNai HD V3.1 SPANF3 Performance
   animejanai-hd-bal       (Alt+2) AnimeJaNai HD V3.1 SPANF3 Balanced
   animejanai-sd-compact   (Alt+3) AnimeJaNai SD V1beta34 Compact
   anisd-span              (Alt+4) AniSD SPAN (Anti-Compression)
-  anisd-realplksr         (Alt+5) AniSD RealPLKSR (Max Detail)
-  artcnn-r8f64            (Alt+6) ArtCNN R8F64 (ResNet Luma)
+  anisd-span-detail       (Alt+5) AniSD SPAN (Clean / Detail)
+  artcnn-r8f64            (Alt+6) ArtCNN R8F64 (ResNet Luma FP16)
 EOF
       }
 
@@ -400,7 +421,7 @@ VPY
           ls -lh "$CACHE_DIR" 2>/dev/null || echo "(pusto)"
           ;;
         sd)
-          for p in animejanai-sd-compact anisd-span anisd-realplksr artcnn-r8f64; do
+          for p in animejanai-sd-compact anisd-span anisd-span-detail artcnn-r8f64; do
             build_one "$p" 640x480
             build_one "$p" 720x480
           done
