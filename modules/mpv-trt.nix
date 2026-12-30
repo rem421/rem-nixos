@@ -1,8 +1,8 @@
-# Real-time TensorRT AI Upscaling for MPV (VapourSynth + vs-mlrt + ONNX models)
-# 100% deklaratywny moduł NixOS:
+# Real-time TensorRT AI Upscaling Runtime for MPV (VapourSynth + vs-mlrt + ONNX models)
+# Czysta warstwa runtime w NixOS (UI, menu i skróty żyją w konfiguracji playera `~/.config/mpv/`):
 # - Buduje plugin VapourSynth `libvstrt.so` (AmusementClub/vs-mlrt v15.16) pod TensorRT 11.5 / CUDA 13.5
 # - Paczkuje 6 wyselekcjonowanych modeli ONNX (AnimeJaNai V3.1 SPANF3, AnimeJaNai SD, AniSD SPAN/RealPLKSR, ArtCNN R8F64)
-# - Podpina overlay na `pkgs.mpv` (vapoursynthSupport = true + skrypt `mpv-trt-upscaler.lua` pod Alt+1..6 / Alt+0 / Alt+t)
+# - Podpina overlay na `pkgs.mpv` (`vapoursynthSupport = true` + zmienne środowiskowe runtime)
 # - Dostarcza narzędzie CLI `mpv-trt-prebuild` do wstępnego budowania cache silników TensorRT
 {
   config,
@@ -318,153 +318,6 @@ EOF
     done
   '';
 
-  # 5. Skrypt Lua dla MPV ładowany deklaratywnie przez wrapper NixOS
-  mpv-trt-lua = pkgs.runCommand "mpv-trt-upscaler" {
-    passthru.scriptName = "mpv-trt-upscaler.lua";
-  } ''
-    mkdir -p "$out/share/mpv/scripts"
-    cat > "$out/share/mpv/scripts/mpv-trt-upscaler.lua" <<'LUA'
--- Declarative NixOS TensorRT Upscaler Controller (VapourSynth + vs-mlrt)
--- Keybindings:
---   Alt+1 : AnimeJaNai HD V3.1 SPANF3 (Perf)  [1080p -> 4K]
---   Alt+2 : AnimeJaNai HD V3.1 SPANF3 (Bal)   [720p/1080p -> 4K]
---   Alt+3 : AnimeJaNai SD V1beta34 Compact    [480p -> 960p fast]
---   Alt+4 : AniSD SPAN (Anti-Compression)     [480p -> 960p balanced]
---   Alt+5 : AniSD RealPLKSR                   [480p -> 960p max line-art]
---   Alt+6 : ArtCNN R8F64 (ResNet Luma)        [ultra-faithful 2x]
---   Alt+0 : TensorRT OFF (restores hwdec + GLSL shaders)
---   Alt+t : Interactive TensorRT menu (UOSC / OSD)
-
-local mp = require("mp")
-local utils = require("mp.utils")
-
-local VPY_DIR = os.getenv("MPV_TRT_VPY_DIR") or "${mpv-trt-vpy}"
-local CACHE_ROOT = os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache")
-local ENGINE_DIR = CACHE_ROOT .. "/mpv-trt/engines"
-local FILTER_LABEL = "trt-upscale"
-
-local PRESETS = {
-    { id = "animejanai-hd-perf",    key = "ALT+1", title = "AnimeJaNai HD V3.1 SPANF3 (Perf)", hint = "1080p→4K fast",     onnx = "animejanai-hd-v3.1-perf-spanf3.onnx" },
-    { id = "animejanai-hd-bal",     key = "ALT+2", title = "AnimeJaNai HD V3.1 SPANF3 (Bal)",  hint = "720p/1080p HQ",     onnx = "animejanai-hd-v3.1-bal-spanf3.onnx" },
-    { id = "animejanai-sd-compact", key = "ALT+3", title = "AnimeJaNai SD Compact",            hint = "480p fast",         onnx = "animejanai-sd-compact.onnx" },
-    { id = "anisd-span",            key = "ALT+4", title = "AniSD SPAN (Anti-Compression)",    hint = "480p balanced",     onnx = "anisd-span.onnx" },
-    { id = "anisd-realplksr",       key = "ALT+5", title = "AniSD RealPLKSR (Max Detail)",     hint = "480p best lines",   onnx = "anisd-realplksr.onnx" },
-    { id = "artcnn-r8f64",          key = "ALT+6", title = "ArtCNN R8F64 (ResNet Luma)",       hint = "2x ultra-faithful", onnx = "artcnn-r8f64.onnx" },
-}
-
-local active_preset = nil
-local saved_hwdec = nil
-local saved_shaders = nil
-
-local function has_cached_engine(onnx_name)
-    local files = utils.readdir(ENGINE_DIR, "files")
-    if not files then return false end
-    local w = mp.get_property_number("video-params/w")
-    local h = mp.get_property_number("video-params/h")
-    local shape_tag = (w and h) and string.format("%dx%d", w + ((4 - (w % 4)) % 4), h + ((4 - (h % 4)) % 4)) or nil
-    for _, f in ipairs(files) do
-        if f:find(onnx_name, 1, true) and f:sub(-7) == ".engine" then
-            if not shape_tag or f:find(shape_tag, 1, true) then
-                return true
-            end
-        end
-    end
-    return false
-end
-
-local function remove_trt_filter()
-    mp.commandv("no-osd", "vf", "remove", "@" .. FILTER_LABEL)
-end
-
-local function disable_trt(silent)
-    remove_trt_filter()
-    if saved_hwdec ~= nil then
-        mp.set_property("hwdec", saved_hwdec)
-        saved_hwdec = nil
-    end
-    if saved_shaders ~= nil then
-        mp.set_property("glsl-shaders", saved_shaders)
-        saved_shaders = nil
-    end
-    active_preset = nil
-    if not silent then
-        mp.osd_message("TensorRT Upscaler: OFF (przywrócono GLSL/hwdec)", 2.5)
-    end
-end
-
-local function enable_preset(preset_id)
-    local chosen = nil
-    for _, p in ipairs(PRESETS) do
-        if p.id == preset_id then
-            chosen = p
-            break
-        end
-    end
-    if not chosen then return end
-
-    if active_preset == nil then
-        saved_hwdec = mp.get_property("hwdec") or "auto"
-        saved_shaders = mp.get_property("glsl-shaders") or ""
-    end
-
-    -- VapourSynth wymaga copy-back hwdec i wyłączonych shaderów GLSL (brak podwójnego upscalingu)
-    mp.set_property("hwdec", "auto-copy")
-    mp.set_property("glsl-shaders", "")
-    remove_trt_filter()
-
-    local cached = has_cached_engine(chosen.onnx)
-    if cached then
-        mp.osd_message("TensorRT: " .. chosen.title .. " (loading cached engine...)", 2.5)
-    else
-        mp.osd_message("TensorRT: " .. chosen.title .. "\nBudowanie silnika dla tej rozdzielczości (jednorazowo ~10-40s)...", 6)
-    end
-
-    local vpy_path = VPY_DIR .. "/" .. chosen.id .. ".vpy"
-    local filter_spec = string.format("@%s:vapoursynth=file=%s:buffered-frames=4:concurrent-frames=2", FILTER_LABEL, vpy_path)
-    mp.commandv("no-osd", "vf", "add", filter_spec)
-    active_preset = chosen.id
-end
-
-local function open_menu()
-    local items = {
-        {
-            title = "OFF — Wyłącz TensorRT (powrót do GLSL)",
-            hint = "Alt+0",
-            active = (active_preset == nil),
-            value = "script-message trt-upscale-off",
-        },
-    }
-    for _, p in ipairs(PRESETS) do
-        local status = has_cached_engine(p.onnx) and " [cached]" or ""
-        table.insert(items, {
-            title = p.title .. status,
-            hint = p.key .. " • " .. p.hint,
-            active = (active_preset == p.id),
-            value = "script-message trt-upscale-set " .. p.id,
-        })
-    end
-
-    local menu = {
-        type = "trt-upscaler-menu",
-        title = "TensorRT AI Upscaler (VapourSynth + vs-mlrt)",
-        items = items,
-    }
-    local json = utils.format_json(menu)
-    mp.commandv("script-message-to", "uosc", "open-menu", json)
-end
-
-mp.register_script_message("trt-upscale-set", enable_preset)
-mp.register_script_message("trt-upscale-off", function() disable_trt(false) end)
-mp.register_script_message("trt-upscale-menu", open_menu)
-
-for _, p in ipairs(PRESETS) do
-    mp.add_key_binding(p.key, "trt-preset-" .. p.id, function() enable_preset(p.id) end)
-end
-mp.add_key_binding("ALT+0", "trt-preset-off", function() disable_trt(false) end)
-mp.add_key_binding("ALT+t", "trt-menu", open_menu)
-LUA
-  '';
-
   # Wspólne zmienne środowiskowe runtime (VapourSynth + TensorRT + CUDA driver)
   trtLibPath =
     "/run/opengl-driver/lib:"
@@ -475,7 +328,7 @@ LUA
       pkgs.stdenv.cc.cc.lib
     ];
 
-  # 6. Narzędzie CLI do wstępnego budowania cache silników TensorRT (zero laga przy pierwszym oglądaniu)
+  # 5. Narzędzie CLI do wstępnego budowania cache silników TensorRT (zero laga przy pierwszym oglądaniu)
   mpv-trt-prebuild = pkgs.writeShellApplication {
     name = "mpv-trt-prebuild";
     runtimeInputs = [
@@ -578,7 +431,6 @@ in
           vapoursynthSupport = true;
           vapoursynth = vapoursynthWithTrt;
         };
-        scripts = [ mpv-trt-lua ];
         extraMakeWrapperArgs = [
           "--prefix"
           "PATH"
