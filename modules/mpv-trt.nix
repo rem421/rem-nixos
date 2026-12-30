@@ -287,7 +287,7 @@ PRESETS = {
         "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
-        "max_height": 1080,
+        "max_height": 720,
     },
     "anisd-span": {
         "file": "anisd-span-fp16.onnx",
@@ -295,7 +295,7 @@ PRESETS = {
         "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
-        "max_height": 1080,
+        "max_height": 720,
     },
     "anisd-span-detail": {
         "file": "anisd-span-detail-fp16.onnx",
@@ -303,7 +303,7 @@ PRESETS = {
         "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
-        "max_height": 1080,
+        "max_height": 720,
     },
     "artcnn-r8f64": {
         "file": "artcnn-r8f64-fp16.onnx",
@@ -311,7 +311,7 @@ PRESETS = {
         "dtype": "fp16",
         "scale": 2,
         "pad_mod": 4,
-        "max_height": 1440,
+        "max_height": 720,
     },
 }
 
