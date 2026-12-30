@@ -260,6 +260,7 @@ core = vs.core
 
 TRTEXEC = "${tensorrt.bin}/bin/trtexec"
 MODELS_DIR = os.environ.get("MPV_TRT_MODELS_DIR", "${mpv-trt-models}")
+MAX_OUT_HEIGHT = int(os.environ.get("MPV_TRT_MAX_OUT_HEIGHT", "1440"))
 CACHE_ROOT = os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
 ENGINE_DIR = os.path.join(CACHE_ROOT, "mpv-trt", "engines")
 os.makedirs(ENGINE_DIR, exist_ok=True)
@@ -418,7 +419,24 @@ def upscale(clip: vs.VideoNode, preset_name: str) -> vs.VideoNode:
         rgb_fmt = vs.RGBH if cfg["dtype"] == "fp16" else vs.RGBS
         rgb_in = core.resize.Bicubic(padded, format=rgb_fmt, matrix_in_s=matrix)
         rgb_up = core.trt.Model(rgb_in, engine_path=engine_path, device_id=0, num_streams=2, use_cuda_graph=True)
-        out = core.resize.Bicubic(rgb_up, format=vs.YUV420P10, matrix_s=matrix)
+        if pad_r > 0 or pad_b > 0:
+            rgb_up = core.std.Crop(rgb_up, right=pad_r * scale, bottom=pad_b * scale)
+            pad_r, pad_b = 0, 0
+        # Dla źródeł >1440p po 2x (np. 1080p -> 4K) zjeżdżamy od razu w zimg do natywnego 2K (1440p)
+        # w YUV420P8 z ditheringiem z FP16 — 4.5x mniej transferu PCIe/RAM i zero downscale 4K->2K w MPV.
+        if MAX_OUT_HEIGHT > 0 and rgb_up.height > MAX_OUT_HEIGHT:
+            out_h = MAX_OUT_HEIGHT - (MAX_OUT_HEIGHT % 2)
+            out_w = max(2, int(round(rgb_up.width * (out_h / rgb_up.height) / 2.0)) * 2)
+            out = core.resize.Spline36(
+                rgb_up,
+                width=out_w,
+                height=out_h,
+                format=vs.YUV420P8,
+                matrix_s=matrix,
+                dither_type="ordered",
+            )
+        else:
+            out = core.resize.Bicubic(rgb_up, format=vs.YUV420P10, matrix_s=matrix)
 
     if pad_r > 0 or pad_b > 0:
         out = core.std.Crop(out, right=pad_r * scale, bottom=pad_b * scale)
